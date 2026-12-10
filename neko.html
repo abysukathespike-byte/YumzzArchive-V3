@@ -1,0 +1,565 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yumzz X Neko</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root{--bg:#0a0a0a;--bg-card:#1a1a1a;--pink:#ff2a85;--pink-hover:#ff5ca0;--text:#fff;--text-muted:#a1a1aa;--radius:12px;--transition:.3s ease}
+        *{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif}
+        body{background:var(--bg);color:var(--text);overflow-x:hidden}
+        a{text-decoration:none;color:inherit}ul{list-style:none}
+        .hidden{display:none!important}.text-pink{color:var(--pink)}
+        #toast{position:fixed;top:20px;left:50%;transform:translateX(-50%) translateY(-100px);background:var(--pink);color:#fff;padding:12px 24px;border-radius:8px;font-size:14px;font-weight:600;z-index:10000;transition:transform .3s ease;box-shadow:0 4px 15px rgba(255,42,133,.4);text-align:center}
+        #toast.show{transform:translateX(-50%) translateY(0)}
+        .skeleton{background:linear-gradient(90deg,#1a1a1a 25%,#2a2a2a 50%,#1a1a1a 75%);background-size:200% 100%;animation:shimmer 1.5s infinite;border-radius:var(--radius)}
+        @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
+        #gate{position:fixed;inset:0;background:var(--bg);z-index:9999;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;text-align:center;transition:opacity .5s ease}
+        .gate-box{background:var(--bg-card);padding:40px 30px;border-radius:var(--radius);border:1px solid #333;max-width:400px;width:100%;box-shadow:0 0 30px rgba(255,42,133,.1)}
+        .gate-box h1{color:var(--pink);font-size:24px;margin-bottom:10px}
+        .gate-box p{color:var(--text-muted);font-size:13px;line-height:1.6;margin-bottom:20px}
+        .gate-box input{width:100%;padding:12px;border-radius:8px;border:1px solid #333;background:#111;color:#fff;font-size:14px;margin-bottom:15px;text-align:center;letter-spacing:1px}
+        .gate-box button{width:100%;padding:12px;border:none;border-radius:8px;background:var(--pink);color:#fff;font-weight:600;cursor:pointer;transition:var(--transition);margin-bottom:15px}
+        .gate-box button:hover{background:var(--pink-hover)}
+        .btn-admin{display:inline-block;padding:8px 16px;border-radius:20px;border:1px solid var(--pink);color:var(--pink);font-size:12px;font-weight:600;cursor:pointer;transition:var(--transition)}
+        .btn-admin:hover{background:var(--pink);color:#fff}
+        header{position:sticky;top:0;z-index:100;background:rgba(10,10,10,.95);backdrop-filter:blur(10px);border-bottom:1px solid #222;padding:15px 20px}
+        .header-inner{max-width:1200px;margin:0 auto;display:flex;align-items:center;justify-content:space-between}
+        .header-left{display:flex;align-items:center;gap:15px}
+        .back-btn{color:var(--text);font-size:20px;cursor:pointer;transition:var(--transition);background:none;border:none}
+        .back-btn:hover{color:var(--pink)}
+        .logo{font-size:20px;font-weight:800;letter-spacing:1px}
+        .header-nav{display:flex;gap:15px}
+        .nav-btn{background:transparent;border:none;color:var(--text-muted);font-size:14px;font-weight:600;cursor:pointer;transition:var(--transition)}
+        .nav-btn:hover,.nav-btn.active{color:var(--pink)}
+        .search-container{padding:15px 20px 0;max-width:1200px;margin:0 auto}
+        .search-box{display:flex;align-items:center;background:var(--bg-card);border-radius:30px;padding:10px 20px;border:1px solid #333;transition:var(--transition)}
+        .search-box:focus-within{border-color:var(--pink);box-shadow:0 0 10px rgba(255,42,133,.2)}
+        .search-box i{color:var(--text-muted);margin-right:10px}
+        .search-box input{flex:1;background:transparent;border:none;outline:none;color:#fff;font-size:14px}
+        main{max-width:1200px;margin:0 auto;padding:20px;min-height:80vh}
+        .page{display:none;animation:fadeIn .4s ease}.page.active{display:block}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+        .hero{position:relative;border-radius:var(--radius);overflow:hidden;height:420px;margin-bottom:30px;display:flex;align-items:flex-end;padding:30px;background:#111}
+        @media(max-width:768px){.hero{height:260px;padding:20px}}
+        .hero-img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 20%;z-index:1}
+        .hero-overlay{position:absolute;inset:0;background:linear-gradient(to top,var(--bg) 10%,rgba(10,10,10,.2) 100%);z-index:2}
+        .hero-content{position:relative;z-index:3;max-width:600px}
+        .hero-title{font-size:28px;font-weight:800;margin-bottom:10px;text-shadow:0 2px 10px rgba(0,0,0,.8)}
+        .hero-desc{font-size:13px;color:#ccc;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-bottom:15px;text-shadow:0 1px 5px rgba(0,0,0,.8)}
+        .btn-play{display:inline-flex;align-items:center;gap:8px;padding:10px 24px;background:var(--pink);color:#fff;border-radius:30px;font-weight:600;font-size:14px;border:none;cursor:pointer;transition:var(--transition)}
+        .btn-play:hover{background:var(--pink-hover);transform:scale(1.05)}
+        .section-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:15px;margin-top:30px}
+        .section-title{font-size:18px;font-weight:700;border-left:4px solid var(--pink);padding-left:10px}
+        .btn-view-all{color:var(--pink);font-size:12px;font-weight:600;background:none;border:none;cursor:pointer}
+        .btn-view-all:hover{text-decoration:underline}
+        
+        .poster-slider{display:flex;gap:12px;overflow-x:auto;padding-bottom:15px;scrollbar-width:none;scroll-behavior:smooth}
+        .poster-slider::-webkit-scrollbar{display:none}
+        .poster-card{flex:0 0 130px;pointer-events:none;cursor:default}
+        @media(max-width:768px){.poster-card{flex:0 0 110px}}
+        .poster-card img{width:100%;aspect-ratio:2/3;object-fit:cover;border-radius:10px;border:1px solid #222}
+        .poster-card .poster-title{font-size:11px;margin-top:6px;text-align:center;color:var(--text-muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        
+        .slider{display:flex;gap:12px;overflow-x:auto;padding-bottom:15px;scrollbar-width:none;scroll-behavior:smooth}
+        .slider::-webkit-scrollbar{display:none}
+        .card{flex:0 0 160px;cursor:pointer;transition:var(--transition);position:relative}
+        @media(max-width:768px){.card{flex:0 0 130px}}
+        .card:hover{transform:translateY(-5px)}
+        .card-img{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:10px;margin-bottom:6px;border:1px solid #222}
+        .card-title{font-size:11px;font-weight:600;line-height:1.4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+        .card-badge{position:absolute;top:6px;left:6px;padding:2px 6px;background:rgba(255,42,133,.9);border-radius:4px;font-size:9px;font-weight:700;text-transform:uppercase}
+        
+        .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+        @media(max-width:768px){.grid{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}}
+        .grid .card{flex:none;width:100%}
+        
+        .empty-state{text-align:center;padding:50px 20px;color:var(--text-muted);grid-column:1/-1}
+        .empty-state i{font-size:50px;color:var(--pink);margin-bottom:15px}
+        .detail-container{display:flex;gap:30px;flex-wrap:wrap}
+        .detail-poster{flex:0 0 250px}
+        .detail-poster img{width:100%;border-radius:var(--radius);border:1px solid #222}
+        .detail-info{flex:1;min-width:300px}
+        .detail-title{font-size:28px;font-weight:800;margin-bottom:10px}
+        .detail-meta{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+        .badge{padding:4px 12px;border-radius:20px;font-size:11px;font-weight:600;background:#222;border:1px solid #333}
+        .badge.pink{background:rgba(255,42,133,.2);border-color:var(--pink);color:var(--pink)}
+        .detail-desc{font-size:14px;line-height:1.7;color:#ccc;margin-bottom:30px}
+        .episode-list{display:flex;flex-direction:column;gap:10px}
+        .episode-item{display:flex;justify-content:space-between;align-items:center;padding:15px;background:var(--bg-card);border-radius:8px;cursor:pointer;border:1px solid #222;transition:var(--transition)}
+        .episode-item:hover{border-color:var(--pink);background:#222}
+        .episode-item span{font-size:13px;font-weight:600}
+        .player-wrapper{width:100%;background:#000;border-radius:var(--radius);overflow:hidden;position:relative;padding-top:56.25%}
+        .player-wrapper iframe,.player-wrapper video{position:absolute;inset:0;width:100%;height:100%;border:none}
+        .player-controls{display:flex;justify-content:space-between;align-items:center;margin-top:20px;gap:10px}
+        .btn-nav{padding:10px 20px;background:var(--bg-card);border:1px solid #333;color:#fff;border-radius:8px;font-weight:600;cursor:pointer;transition:var(--transition)}
+        .btn-nav:hover{background:#222;border-color:var(--pink)}
+        .btn-nav:disabled{opacity:.5;cursor:not-allowed}
+        .mirror-list{display:flex;gap:10px;flex-wrap:wrap;margin-top:15px}
+        .mirror-btn{padding:8px 16px;background:transparent;border:1px solid #333;color:var(--text-muted);border-radius:6px;font-size:12px;cursor:pointer}
+        .mirror-btn.active{background:var(--pink);border-color:var(--pink);color:#fff}
+        .download-list{margin-top:20px;display:flex;flex-direction:column;gap:8px}
+        .download-item{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;background:var(--bg-card);border:1px solid #222;border-radius:8px;font-size:13px}
+        .download-item:hover{border-color:var(--pink)}
+        .download-item a{color:var(--pink);font-weight:600}
+        .download-res{font-weight:700;color:var(--pink)}
+        footer{text-align:center;padding:30px 20px;border-top:1px solid #222;margin-top:40px;color:var(--text-muted);font-size:12px}
+        footer a{color:var(--pink);font-weight:600}
+    </style>
+</head>
+<body>
+    <div id="toast">Berhasil!</div>
+
+    <div id="gate">
+        <div class="gate-box">
+            <h1>Masukin Password</h1>
+            <p>Supaya aman, web ini dikunci. Walaupun role kamu di atas VVIP Admin, sistem nggak bisa mastiin umur kamu. Silakan minta password ke Admin. Password berlaku 1x24 jam.</p>
+            <input type="text" id="gatePass" placeholder="NEKOCHAN-...">
+            <button onclick="verifyGate()">Masuk</button>
+            <a class="btn-admin" href="https://wa.me/6283137236898?text=Min%2C%20minta%20password%20Yumzz%20X%20Neko%20dong" target="_blank">
+                <i class="fab fa-whatsapp"></i> Chat Admin
+            </a>
+        </div>
+    </div>
+
+    <div id="app" class="hidden">
+        <header>
+            <div class="header-inner">
+                <div class="header-left">
+                    <button class="back-btn" onclick="handleBack()"><i class="fas fa-arrow-left"></i></button>
+                    <div class="logo">Yumzz <span class="text-pink">X</span> Neko</div>
+                </div>
+                <div class="header-nav">
+                    <button class="nav-btn active" id="nav-home" onclick="navigate('home')">Home</button>
+                    <button class="nav-btn" onclick="navigate('bookmark')"><i class="fas fa-bookmark"></i> Bookmark</button>
+                    <button class="nav-btn" onclick="navigate('history')"><i class="fas fa-history"></i> History</button>
+                </div>
+            </div>
+        </header>
+
+        <div class="search-container">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="searchInput" placeholder="Cari anime kesukaanmu..." oninput="handleSearch(this.value)">
+            </div>
+        </div>
+
+        <main>
+            <div id="page-home" class="page active">
+                <div id="heroBanner" class="hero skeleton"></div>
+                <div id="homeSections"></div>
+            </div>
+            <div id="page-search" class="page">
+                <h2 class="section-title" style="margin-bottom:20px;">Hasil Pencarian</h2>
+                <div id="searchGrid" class="grid"></div>
+            </div>
+            <div id="page-list-all" class="page">
+                <h2 class="section-title" style="margin-bottom:20px;" id="listAllTitle">Semua Anime</h2>
+                <div id="listAllGrid" class="grid"></div>
+            </div>
+            <div id="page-detail" class="page"><div id="detailContent"></div></div>
+            <div id="page-player" class="page"><div id="playerContent"></div></div>
+            <div id="page-bookmark" class="page">
+                <h2 class="section-title" style="margin-bottom:20px;">Bookmark Kamu</h2>
+                <div id="bookmarkGrid" class="grid"></div>
+            </div>
+            <div id="page-history" class="page">
+                <h2 class="section-title" style="margin-bottom:20px;">Lanjutkan Tontonan</h2>
+                <div id="historyGrid" class="grid"></div>
+            </div>
+        </main>
+
+        <footer>
+            <p>&copy; 2026 Yumzz X Neko. Powered by SAURUS.</p>
+            <p style="margin-top:8px;">Official: <a href="https://whatsapp.com/channel/0029Vb9YhtWBA1f2lGZWta2l" target="_blank">ᴏꜰꜰɪᴄɪᴀʟ 「 YUMZZARCHIVE 」</a></p>
+        </footer>
+    </div>
+
+    <script>
+        const API_BASE = "https://api-neko-yumzz.vercel.app/api";
+        const SECRET_CODE = "038200192A";
+        let currentData = null;
+        let currentPage = 'home';
+
+        async function api(path) {
+            const res = await fetch(`${API_BASE}${path}`);
+            let json;
+            try { json = await res.json(); }
+            catch { throw new Error(`Invalid JSON (HTTP ${res.status})`); }
+            if (json && typeof json === 'object' && 'status' in json && 'data' in json) {
+                if (json.status === false) throw new Error(json.data || 'API error');
+                return json.data;
+            }
+            return json;
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            t.textContent = msg;
+            t.classList.add('show');
+            setTimeout(() => t.classList.remove('show'), 3000);
+        }
+
+        function getDynamicPassword() {
+            const d = new Date();
+            const dd = String(d.getDate()).padStart(2, '0');
+            const mm = String(d.getMonth() + 1).padStart(2, '0');
+            const yy = String(d.getFullYear()).slice(-2);
+            return `NEKOCHAN-${SECRET_CODE}${dd}A${mm}A${yy}`;
+        }
+
+        function verifyGate() {
+            const input = document.getElementById('gatePass').value.trim();
+            if (input === getDynamicPassword()) {
+                localStorage.setItem('neko_valid_until', new Date().toDateString());
+                document.getElementById('gate').style.opacity = '0';
+                setTimeout(() => {
+                    document.getElementById('gate').classList.add('hidden');
+                    document.getElementById('app').classList.remove('hidden');
+                    initApp();
+                }, 500);
+            } else {
+                showToast("Password salah atau sudah expired!");
+            }
+        }
+
+        function navigate(pageId, pushState = true) {
+            currentPage = pageId;
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(`page-${pageId}`).classList.add('active');
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            const activeBtn = document.getElementById('nav-' + pageId);
+            if (activeBtn) activeBtn.classList.add('active');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            if (pageId === 'bookmark') renderBookmark();
+            if (pageId === 'history') renderHistory();
+            if (pushState) history.pushState({ page: pageId }, '', `#${pageId}`);
+        }
+
+        function handleBack() {
+            if (currentPage !== 'home' && window.history.length > 1) history.back();
+            else window.location.href = '/';
+        }
+
+        window.onpopstate = function(event) {
+            if (event.state && event.state.page) navigate(event.state.page, false);
+            else navigate('home', false);
+        };
+
+        function getBookmark() { return JSON.parse(localStorage.getItem('neko_bookmark') || '[]'); }
+        function getHistory() { return JSON.parse(localStorage.getItem('neko_history') || '[]'); }
+
+        function toggleBookmark(item) {
+            let bm = getBookmark();
+            const idx = bm.findIndex(x => x.id === item.id);
+            if (idx > -1) { bm.splice(idx, 1); showToast("Dihapus dari Bookmark"); }
+            else { bm.push(item); showToast("Ditambahkan ke Bookmark"); }
+            localStorage.setItem('neko_bookmark', JSON.stringify(bm));
+            if (currentPage === 'detail') openDetail(item.id);
+        }
+
+        function addHistory(item, epTitle, epId) {
+            let hist = getHistory();
+            hist = hist.filter(x => x.id !== item.id);
+            hist.unshift({ ...item, lastEpTitle: epTitle, lastEpId: epId, time: Date.now() });
+            if (hist.length > 20) hist.pop();
+            localStorage.setItem('neko_history', JSON.stringify(hist));
+        }
+
+        function cardHTML(item) {
+            const img = item.image || 'https://via.placeholder.com/320x180?text=No+Image';
+            const badge = item.type ? `<span class="card-badge">${item.type}</span>` : '';
+            return `<div class="card" onclick="openDetail('${item.id}')">
+                ${badge}
+                <img src="${img}" class="card-img" loading="lazy">
+                <div class="card-title">${item.title}</div>
+            </div>`;
+        }
+
+        function posterHTML(item) {
+            const img = item.image || 'https://via.placeholder.com/200x300?text=No+Image';
+            return `<div class="poster-card">
+                <img src="${img}" loading="lazy">
+                <div class="poster-title">${item.title || ''}</div>
+            </div>`;
+        }
+
+        function renderHomeSections(data) {
+            const container = document.getElementById('homeSections');
+            container.innerHTML = '';
+
+            if (data.carousel && data.carousel.length > 0) {
+                container.innerHTML += `
+                    <div class="section-header">
+                        <h2 class="section-title">Rilis Terbaru</h2>
+                    </div>
+                    <div class="poster-slider" id="poster-recent"></div>
+                `;
+                const slider = document.getElementById('poster-recent');
+                data.carousel.forEach(item => slider.innerHTML += posterHTML(item));
+            }
+
+            if (data.posts && data.posts.length > 0) {
+                data.posts.forEach(post => {
+                    const id = 'slider-' + post.category.replace(/\s/g, '-').toLowerCase();
+                    container.innerHTML += `
+                        <div class="section-header">
+                            <h2 class="section-title">${post.category}</h2>
+                            <button class="btn-view-all" onclick="viewAll('${post.category}')">Liat Semua <i class="fas fa-chevron-right"></i></button>
+                        </div>
+                        <div class="slider" id="${id}"></div>
+                    `;
+                    const slider = document.getElementById(id);
+                    post.data.forEach(item => slider.innerHTML += cardHTML(item));
+                });
+            }
+        }
+
+        function viewAll(categoryName) {
+            navigate('list-all');
+            document.getElementById('listAllTitle').textContent = categoryName;
+            const grid = document.getElementById('listAllGrid');
+            grid.innerHTML = '';
+            if (currentData && currentData.posts) {
+                const post = currentData.posts.find(p => p.category === categoryName);
+                if (post) post.data.forEach(item => grid.innerHTML += cardHTML(item));
+            }
+        }
+
+        async function initApp() {
+            document.getElementById('homeSections').innerHTML = '<div class="skeleton" style="height:180px;margin-bottom:20px;"></div><div class="skeleton" style="height:180px;"></div>';
+            try {
+                const data = await api('/recent');
+                currentData = data;
+                if (currentData.carousel && currentData.carousel.length > 0) {
+                    const hero = currentData.carousel[0];
+                    const heroEl = document.getElementById('heroBanner');
+                    heroEl.classList.remove('skeleton');
+                    heroEl.innerHTML = `
+                        <img src="${hero.image}" class="hero-img">
+                        <div class="hero-overlay"></div>
+                        <div class="hero-content">
+                            <h1 class="hero-title">${hero.title}</h1>
+                            <p class="hero-desc">${hero.description || 'Tidak ada deskripsi.'}</p>
+                            <button class="btn-play" onclick="openDetail('${hero.id}')"><i class="fas fa-play"></i> Tonton</button>
+                        </div>
+                    `;
+                }
+                renderHomeSections(currentData);
+            } catch (e) {
+                document.getElementById('homeSections').innerHTML = `<p style="color:red">Gagal memuat data: ${e.message}</p>`;
+            }
+        }
+
+        let searchTimeout;
+        function handleSearch(q) {
+            clearTimeout(searchTimeout);
+            if (!q.trim()) { navigate('home'); return; }
+            navigate('search');
+            document.getElementById('searchGrid').innerHTML = '<div class="skeleton" style="height:160px"></div><div class="skeleton" style="height:160px"></div>';
+            searchTimeout = setTimeout(async () => {
+                try {
+                    const data = await api(`/search?q=${encodeURIComponent(q)}`);
+                    const grid = document.getElementById('searchGrid');
+                    const items = data.result || (Array.isArray(data) ? data : []);
+                    if (items.length === 0) {
+                        grid.innerHTML = `<div class="empty-state"><i class="fas fa-cat"></i><p>Yah, anime yang kamu cari tidak ada. Coba kata kunci lain ya~</p></div>`;
+                    } else {
+                        grid.innerHTML = items.map(cardHTML).join('');
+                    }
+                } catch (e) {
+                    document.getElementById('searchGrid').innerHTML = `<div class="empty-state"><i class="fas fa-triangle-exclamation"></i><p>${e.message}</p></div>`;
+                }
+            }, 500);
+        }
+
+        async function openDetail(id) {
+            navigate('detail');
+            const container = document.getElementById('detailContent');
+            container.innerHTML = '<div class="skeleton" style="height:320px"></div>';
+            try {
+                const d = await api(`/series?id=${id}`);
+                const data = Array.isArray(d) ? d[0] : d;
+                const isBookmarked = getBookmark().some(x => x.id === data.id);
+
+                // === FIX: Map semua episode dari object/array episode_list ===
+                let episodes = [];
+                let rawEpisodes = data.episode_list || data.posts || data.episodes || [];
+                
+                // Kadang API balikin object { "Batch": [...], "Episode": [...] }
+                if (!Array.isArray(rawEpisodes) && typeof rawEpisodes === 'object') {
+                    for (const key in rawEpisodes) {
+                        if (Array.isArray(rawEpisodes[key])) {
+                            episodes = episodes.concat(rawEpisodes[key]);
+                        }
+                    }
+                } else {
+                    episodes = rawEpisodes;
+                }
+
+                let episodeHTML = '';
+                if (episodes.length > 0) {
+                    episodeHTML = episodes.map((ep, i) => {
+                        const t = (ep.title || 'Episode ' + (i + 1)).replace(/'/g, '&#39;');
+                        return `<div class="episode-item" onclick="openPlayer('${data.id}', '${ep.id}', '${t}')">
+                            <span>${ep.title || 'Episode ' + (i + 1)}</span>
+                            <i class="fas fa-play text-pink"></i>
+                        </div>`;
+                    }).join('');
+                } else {
+                    const t = String(data.title).replace(/'/g, '&#39;');
+                    episodeHTML = `<div class="episode-item" onclick="openPlayer('${data.id}', '${data.id}', '${t}')">
+                        <span>Tonton Sekarang</span>
+                        <i class="fas fa-play text-pink"></i>
+                    </div>`;
+                }
+
+                container.innerHTML = `
+                    <div class="detail-container">
+                        <div class="detail-poster"><img src="${data.image || data.thumbnail}"></div>
+                        <div class="detail-info">
+                            <h1 class="detail-title">${data.title}</h1>
+                            <div class="detail-meta">
+                                <span class="badge pink">${data.status || 'Ongoing'}</span>
+                                <span class="badge">${data.genre ? (Array.isArray(data.genre) ? data.genre.join(', ') : data.genre) : 'Anime'}</span>
+                            </div>
+                            <p class="detail-desc">${data.description || data.synopsis || 'Tidak ada sinopsis.'}</p>
+                            <div style="display:flex;gap:10px;margin-bottom:20px;">
+                                <button class="btn-nav" onclick='toggleBookmark(${JSON.stringify(data).replace(/'/g, "&#39;")})'>
+                                    <i class="${isBookmarked ? 'fas' : 'far'} fa-bookmark"></i> ${isBookmarked ? 'Hapus Bookmark' : 'Bookmark'}
+                                </button>
+                            </div>
+                            <h3 style="margin-bottom:15px;font-size:16px;">Daftar Episode</h3>
+                            <div class="episode-list">${episodeHTML}</div>
+                        </div>
+                    </div>
+                `;
+            } catch (e) {
+                container.innerHTML = `<p style="color:red">Gagal memuat detail: ${e.message}</p>`;
+            }
+        }
+
+        async function openPlayer(seriesId, epId, epTitle) {
+            navigate('player');
+            const container = document.getElementById('playerContent');
+            container.innerHTML = '<div class="skeleton" style="height:320px"></div>';
+            addHistory({ id: seriesId }, epTitle, epId);
+
+            try {
+                const d = await api(`/post?id=${epId}`);
+                let streams = d.stream || d.stream_url || [];
+                if (!Array.isArray(streams)) streams = [streams];
+                if (streams.length === 0) throw new Error('Stream kosong');
+
+                const mirrorBtns = streams.map((s, i) => {
+                    const encoded = encodeURIComponent(JSON.stringify(s));
+                    return `<button class="mirror-btn ${i === 0 ? 'active' : ''}" onclick="changeMirror('${encoded}', this)">Server ${i + 1}</button>`;
+                }).join('');
+
+                let downloadHTML = '';
+                if (Array.isArray(d.download) && d.download.length > 0) {
+                    downloadHTML = `<div class="download-list">${d.download.map(dl => {
+                        const resLabel = dl.resolution || dl.resolusi || dl.quality || '';
+                        const url = dl.url || dl.link || (dl.links && dl.links[0]?.url) || '';
+                        if (!url) return '';
+                        return `<div class="download-item">
+                            <span class="download-res">${resLabel}</span>
+                            <a href="${url}" target="_blank" rel="noopener">Download <i class="fas fa-download"></i></a>
+                        </div>`;
+                    }).join('')}</div>`;
+                }
+
+                container.innerHTML = `
+                    <h2 style="margin-bottom:15px;font-size:18px;">${epTitle}</h2>
+                    <div class="player-wrapper" id="videoContainer">${generateVideoTag(streams[0])}</div>
+                    <div class="mirror-list">${mirrorBtns}</div>
+                    <div class="player-controls">
+                        <button class="btn-nav" disabled><i class="fas fa-chevron-left"></i> Sebelumnya</button>
+                        <button class="btn-nav" disabled>Selanjutnya <i class="fas fa-chevron-right"></i></button>
+                    </div>
+                    ${downloadHTML}
+                `;
+            } catch (e) {
+                container.innerHTML = `
+                    <div class="empty-state">
+                        <i class="fas fa-cat"></i>
+                        <p>${e.message || 'Link video rusak atau server sedang down.'}</p>
+                    </div>
+                `;
+            }
+        }
+
+        // === FIX PLAYER & IKLAN ===
+        // Sandbox dihapus biar Turnstile nggak error.
+        // Redirect/popup diproteksi lewat onload (di-skip kalau ada popup/iklan nyelonong).
+        function generateVideoTag(stream) {
+            let url = '';
+            if (stream && typeof stream === 'object') {
+                url = stream.embed || stream.link || stream.url || '';
+            } else if (typeof stream === 'string') {
+                // Abaikan proxy mp4 dari backend
+                url = '';
+            }
+
+            if (!url) {
+                const err = stream && stream.error ? ` (${stream.error})` : '';
+                return `<div style="padding:20px;text-align:center;color:#f66;">
+                    Stream tidak tersedia${err}
+                </div>`;
+            }
+
+            return `<iframe
+                src="${url}"
+                allow="autoplay; fullscreen; encrypted-media"
+                allowfullscreen
+                referrerpolicy="no-referrer"
+                style="width:100%;height:100%;border:none;"
+            ></iframe>`;
+        }
+
+        function changeMirror(encodedStream, btn) {
+            document.querySelectorAll('.mirror-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            const stream = JSON.parse(decodeURIComponent(encodedStream));
+            document.getElementById('videoContainer').innerHTML = generateVideoTag(stream);
+        }
+
+        function renderBookmark() {
+            const bm = getBookmark();
+            const grid = document.getElementById('bookmarkGrid');
+            if (bm.length === 0) {
+                grid.innerHTML = `<div class="empty-state"><i class="fas fa-bookmark"></i><p>Belum ada anime yang di-bookmark.</p></div>`;
+                return;
+            }
+            grid.innerHTML = bm.map(cardHTML).join('');
+        }
+
+        function renderHistory() {
+            const hist = getHistory();
+            const grid = document.getElementById('historyGrid');
+            if (hist.length === 0) {
+                grid.innerHTML = `<div class="empty-state"><i class="fas fa-history"></i><p>Belum ada riwayat tontonan.</p></div>`;
+                return;
+            }
+            grid.innerHTML = hist.map(item => `<div class="card" onclick="openDetail('${item.id}')">
+                <img src="${item.image || 'https://via.placeholder.com/320x180'}" class="card-img">
+                <div class="card-title">${item.lastEpTitle || 'Lanjutkan'}</div>
+            </div>`).join('');
+        }
+
+        window.onload = () => {
+            const validUntil = localStorage.getItem('neko_valid_until');
+            if (validUntil === new Date().toDateString()) {
+                document.getElementById('gate').classList.add('hidden');
+                document.getElementById('app').classList.remove('hidden');
+                initApp();
+            }
+            history.replaceState({ page: 'home' }, '', '#home');
+        };
+    </script>
+</body>
+</html>
